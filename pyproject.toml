@@ -5,12 +5,12 @@ build-backend = "hatchling.build"
 [project]
 name = "revlimiter"
 version = "0.1.0"
-description = "A simple and efficient rate limiting library implementing Token Bucket and Leaky Bucket algorithms."
+description = "In-memory rate limiting for Python: thread-safe token bucket and leaky bucket algorithms with a multi-client manager."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = { file = "LICENSE" }
 authors = [
-    { name = "Gemini CLI", email = "nirbhayerror@gmail.com" },
+    { name = "err0rgod", email = "nirbhayerror@gmail.com" },
 ]
 keywords = [
     "ratelimit",
@@ -18,21 +18,71 @@ keywords = [
     "leaky-bucket",
     "api",
     "throttle",
+    "rate-limiting",
+    "thread-safe",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Software Development :: Libraries :: Python Modules",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.6",
+    "build>=1.2",
+    "twine>=5.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/err0rgod/revlimiter"
 Bug-Tracker = "https://github.com/err0rgod/revlimiter/issues"
+Source = "https://github.com/err0rgod/revlimiter"
+Changelog = "https://github.com/err0rgod/revlimiter/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/revlimiter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["revlimiter"]
+branch = true
+
+[tool.ruff]
+# Target Python version
+target-version = "py311"
+
+# Same as Black.
+line-length = 100
+
+[tool.ruff.lint]
+# Enable Pyflakes (F) and a subset of the pycodestyle (E) codes by default.
+select = ["E4", "E7", "E9", "F"]
+ignore = []
+
+# Allow fix for all enabled rules (when `--fix` is provided).
+fixable = ["ALL"]
+unfixable = []
+
+# Allow unused variables when underscore-prefixed.
+dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
+
+[tool.ruff.format]
+# Use profile "black" for formatting
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"

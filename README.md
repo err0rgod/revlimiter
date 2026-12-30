@@ -29,7 +29,7 @@ from revlimiter import RateLimitManager
 manager = RateLimitManager(
     algorithm="token-bucket",
     capacity=10,
-    refill_rate=2.0  # 2 tokens per second
+    refill_rate=2.0,  # 2 tokens per second
 )
 
 # Get bucket for a specific client
