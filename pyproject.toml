@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "revlimiter"
-version = "0.1.0"
+version = "0.2.0"
 description = "In-memory rate limiting for Python: thread-safe token bucket and leaky bucket algorithms with a multi-client manager."
 readme = "README.md"
 requires-python = ">=3.11"
