@@ -6,9 +6,22 @@ including Token Bucket and Leaky Bucket, along with a manager to handle
 multiple clients.
 """
 
-from .revlimit import RateLimitManager
-
-from .tokenbucket import TokenBucket
+from .exceptions import (
+    InvalidConfigurationError,
+    RevlimiterError,
+    UnknownAlgorithmError,
+)
 from .leakybucket import LeakyBucket
+from .manager import RateLimitManager
+from .tokenbucket import TokenBucket
 
-__all__ = ["RateLimitManager", "TokenBucket", "LeakyBucket"]
+__version__ = "0.1.0"
+
+__all__ = [
+    "InvalidConfigurationError",
+    "LeakyBucket",
+    "RateLimitManager",
+    "RevlimiterError",
+    "TokenBucket",
+    "UnknownAlgorithmError",
+]
