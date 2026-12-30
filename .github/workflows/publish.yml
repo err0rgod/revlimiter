@@ -1,27 +1,84 @@
 name: Publish to PyPI
 
+# Publishing uses PyPI Trusted Publishing (OIDC): no API token secret to rot or leak.
+# One-time setup, done by a maintainer on PyPI:
+#   pypi.org -> Your projects -> revlimiter -> Publishing
+#     Owner: err0rgod   Repository: revlimiter   Workflow: publish.yml   Environment: pypi
+# (revlimiter already exists on PyPI, so add this as a trusted publisher on the
+#  existing project; a brand-new project would use a "pending publisher" instead.)
+#
+# Then: cut a GitHub Release -> this workflow builds, checks, and uploads.
+
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "publish" to confirm a manual upload'
+        required: true
+        default: ''
+
+permissions:
+  contents: read
 
 jobs:
-  build-n-publish:
-    name: Build and publish to PyPI
+  build:
+    name: Build and check distributions
+    if: github.event_name == 'release' || inputs.confirm == 'publish'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - name: Install dependencies
+          python-version: "3.13"
+
+      - name: Install build tooling
         run: |
           python -m pip install --upgrade pip
-          pip install build
-      - name: Build package
-        run: python -m build
-      - name: Publish to PyPI
+          pip install build twine
+
+      - name: Build sdist and wheel
+        run: |
+          rm -rf dist/ build/ *.egg-info/
+          python -m build
+
+      - name: Check metadata renders on PyPI
+        run: python -m twine check --strict dist/*
+
+      - name: Refuse a dirty tree (untracked build artifacts in git)
+        run: |
+          if git ls-files --error-unmatch dist >/dev/null 2>&1; then
+            echo "::error::dist/ is tracked in git - remove it before publishing"; exit 1
+          fi
+
+      - name: Upload distributions as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/revlimiter/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          password: ${{ secrets.PYPI_API_TOKEN }}
+          packages-dir: dist/
+          print-hash: true
